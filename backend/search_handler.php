@@ -1,5 +1,7 @@
 <?php
 require_once '../db_config.php';
+require_once 'helpers.php';
+verify_post();
 
 
 if (!isset($_SESSION['user_id'])) {
@@ -17,8 +19,11 @@ switch ($action) {
         $min_price = !empty($_POST['min_price']) ? $_POST['min_price'] : NULL;
         $max_price = !empty($_POST['max_price']) ? $_POST['max_price'] : NULL;
 
-        $stmt = $conn->prepare("INSERT INTO search_filters (user_id, filter_name, location, min_price, max_price) VALUES (?, ?, ?, ?, ?)");
-        $stmt->bind_param("isddd", $user_id, $filter_name, $location, $min_price, $max_price);
+        $property_type = $_POST['property_type'] ?? '';
+        $listing_type = in_array($_POST['listing_type'] ?? '', ['Sale', 'Rent'], true) ? $_POST['listing_type'] : '';
+        $bedrooms = ($_POST['bedrooms'] ?? '') !== '' ? (int)$_POST['bedrooms'] : null;
+        $stmt = $conn->prepare("INSERT INTO search_filters (user_id, filter_name, location, min_price, max_price, property_type, bedrooms, listing_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("issddsis", $user_id, $filter_name, $location, $min_price, $max_price, $property_type, $bedrooms, $listing_type);
 
         if ($stmt->execute()) {
             
@@ -31,7 +36,7 @@ switch ($action) {
         break;
 
     case 'delete': 
-        $filter_id = $_GET['id'];
+        $filter_id = (int)($_POST['id'] ?? 0);
 
         
         $stmt = $conn->prepare("DELETE FROM search_filters WHERE id = ? AND user_id = ?");

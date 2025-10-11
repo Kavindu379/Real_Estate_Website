@@ -24,20 +24,23 @@ if ($result->num_rows === 0) {
     exit();
 }
 $property = $result->fetch_assoc();
+$photo_stmt = $conn->prepare('SELECT filename FROM property_photos WHERE property_id = ? ORDER BY id');
+$photo_stmt->bind_param('i', $property_id); $photo_stmt->execute();
+$photos = array_column($photo_stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'filename');
+if (!empty($property['image_filename'])) array_unshift($photos, $property['image_filename']);
 
 $title = htmlspecialchars($property['title']);
 $address = htmlspecialchars($property['address']);
 $price = number_format($property['price'], 2);
 $description = nl2br(htmlspecialchars($property['description']));
-$image_url = !empty($property['image_filename']) ? 'uploads/' . htmlspecialchars($property['image_filename']) : 'https://via.placeholder.com/800x600.png?text=No+Image';
 $seller_name = !empty($property['seller_name']) ? htmlspecialchars($property['seller_name']) : 'Admin';
 ?>
 
 <div class="container detail-page-layout">
     <div class="detail-main-content">
-        <?php if (is_admin()): ?>
+        <?php if (is_admin() || (isset($_SESSION['user_id']) && (int)$property['user_id'] === (int)$_SESSION['user_id'])): ?>
             <div class="admin-actions">
-                <strong>Admin Actions:</strong>
+                <strong>Manage listing:</strong>
                 <a href="edit_listing.php?id=<?php echo $property_id; ?>" class="btn btn-secondary btn-small">Edit</a>
                 <form action="backend/property_handler.php" method="POST" onsubmit="return confirm('Are you sure?');" style="display: inline;">
                     <input type="hidden" name="action" value="delete">
@@ -48,11 +51,17 @@ $seller_name = !empty($property['seller_name']) ? htmlspecialchars($property['se
         <?php endif; ?>
 
         <div class="property-image-gallery">
-            <img src="<?php echo $image_url; ?>" alt="<?php echo $title; ?>">
+            <?php if ($photos): ?>
+                <?php foreach ($photos as $index => $filename): ?>
+                    <img src="uploads/<?php echo htmlspecialchars($filename); ?>" alt="<?php echo $title; ?> — photo <?php echo $index + 1; ?>" loading="<?php echo $index ? 'lazy' : 'eager'; ?>">
+                <?php endforeach; ?>
+            <?php else: ?><img src="images/property-placeholder.svg" alt="No property photo available"><?php endif; ?>
         </div>
 
+        <span class="listing-badge">For <?php echo htmlspecialchars(strtolower($property['listing_type'])); ?></span>
         <h1><?php echo $title; ?></h1>
         <p class="address"><?php echo $address; ?></p>
+        <?php if ($property['city'] !== '' || $property['district'] !== ''): ?><p><?php echo htmlspecialchars(implode(', ', array_filter([$property['city'], $property['district']]))); ?></p><?php endif; ?>
         
         <div class="spec-grid">
             <?php if (!empty($property['property_type'])): ?>
@@ -83,20 +92,16 @@ $seller_name = !empty($property['seller_name']) ? htmlspecialchars($property['se
         
         <h3>Description</h3>
         <p><?php echo $description; ?></p>
+        <?php if (!empty($property['features'])): ?><h3>Property features</h3><p><?php echo nl2br(htmlspecialchars($property['features'])); ?></p><?php endif; ?>
     </div>
 
     <div class="detail-sidebar">
         <div class="contact-seller-box">
-            <p class="price-sidebar">LKR <?php echo $price; ?></p>
+            <p class="price-sidebar">LKR <?php echo $price; ?><?php if ($property['listing_type'] === 'Rent') echo ' / month'; ?></p>
             <h4>Contact Seller</h4>
             <p><strong>Listed by:</strong> <?php echo $seller_name; ?></p>
             
-            <form action="#" method="POST" onsubmit="alert('Thank you for your inquiry! The seller has been notified.'); return false;">
-                <div class="form-group">
-                    <textarea id="message" name="message" rows="4" placeholder="Hi, I'm interested in this property..." required></textarea>
-                </div>
-                <button type="submit" class="btn">Inquire Now</button>
-            </form>
+            <p>Contact information is not available for this listing.</p>
         </div>
     </div>
 </div>

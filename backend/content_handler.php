@@ -1,7 +1,10 @@
 <?php
 require_once '../db_config.php';
+require_once 'helpers.php';
+verify_post();
 
-if (!isset($_SESSION['user_id'])) {
+if (!is_admin()) {
+    http_response_code(403);
     die("Access denied. Please log in.");
 }
 

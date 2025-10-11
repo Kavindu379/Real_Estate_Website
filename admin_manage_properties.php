@@ -13,7 +13,7 @@ if (!is_admin()) {
     <h2>Manage All Properties</h2>
     <div class="listings-grid">
         <?php
-        $sql = "SELECT * FROM properties ORDER BY created_at DESC";
+        $sql = "SELECT p.*, COALESCE(NULLIF(p.image_filename, ''), (SELECT filename FROM property_photos WHERE property_id = p.id ORDER BY id LIMIT 1)) AS cover_image FROM properties p ORDER BY p.created_at DESC, p.id DESC";
         $result = $conn->query($sql);
         if ($result->num_rows > 0) {
             while($row = $result->fetch_assoc()) {
@@ -21,7 +21,7 @@ if (!is_admin()) {
                 $title = htmlspecialchars($row['title']);
                 $address = htmlspecialchars($row['address']);
                 $price = number_format($row['price'], 2);
-                $image_url = !empty($row['image_filename']) ? 'uploads/' . htmlspecialchars($row['image_filename']) : 'https://via.placeholder.com/400x300.png?text=No+Image';
+                $image_url = !empty($row['cover_image']) ? 'uploads/' . htmlspecialchars($row['cover_image']) : 'images/property-placeholder.svg';
 
                 echo '<div class="listing-card">';
                 echo '    <a href="property_details.php?id=' . $prop_id . '" class="listing-card-link-img">';

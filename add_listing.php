@@ -10,6 +10,7 @@ if (!isset($_SESSION['user_id'])) {
     <h2>Add New Property Listing</h2>
     <form action="backend/property_handler.php" method="POST" enctype="multipart/form-data">
         <input type="hidden" name="action" value="add">
+        <div class="form-group"><label for="listing_type">Offering</label><select id="listing_type" name="listing_type"><option value="Sale">For sale</option><option value="Rent">For rent (monthly)</option></select></div>
         
         <div class="form-group">
             <label for="property_type">Property Type</label>
@@ -30,8 +31,11 @@ if (!isset($_SESSION['user_id'])) {
         </div>
         <div class="form-group">
             <label for="price">Price (LKR)</label>
-            <input type="number" id="price" name="price" step="0.01" required>
+            <input type="number" id="price" name="price" min="0" max="99999999.99" step="0.01" required>
         </div>
+        <div class="form-group"><label for="city">City or town</label><input type="text" id="city" name="city" maxlength="100"></div>
+        <div class="form-group"><label for="district">District</label><input type="text" id="district" name="district" maxlength="100"></div>
+        <div class="form-group"><label for="features">Property features</label><textarea id="features" name="features" rows="4" maxlength="10000" placeholder="e.g. Parking, garden, air conditioning"></textarea><small>List the features buyers or tenants should know about.</small></div>
         <div class="form-group">
             <label for="address">Address / Location</label>
             <input type="text" id="address" name="address" required>
@@ -49,8 +53,9 @@ if (!isset($_SESSION['user_id'])) {
             <input type="number" id="square_feet" name="square_feet" min="0">
         </div>
         <div class="form-group">
-            <label for="image">Property Image</label>
-            <input type="file" id="image" name="image" accept="image/jpeg, image/png" required>
+            <label for="photos">Property photos</label>
+            <input type="file" id="photos" name="photos[]" accept="image/jpeg, image/png" multiple>
+            <small>Up to 8 JPG or PNG photos, 5 MB each. The first photo is the cover.</small>
         </div>
         
         <button type="submit" class="btn">Add Listing</button>

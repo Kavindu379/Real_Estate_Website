@@ -1,68 +1,62 @@
--- Create the database if it doesn't exist
-CREATE DATABASE IF NOT EXISTS `real_estate` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `real_estate`;
+CREATE DATABASE IF NOT EXISTS real_estate CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE real_estate;
 
--- --------------------------------------------------------
-
---
--- Table structure for table `properties` (Member 1)
---
-CREATE TABLE `properties` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `title` varchar(255) NOT NULL,
-  `description` text NOT NULL,
-  `price` decimal(10,2) NOT NULL,
-  `address` varchar(255) NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
+CREATE TABLE IF NOT EXISTS users (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(100) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  role VARCHAR(50) NOT NULL DEFAULT 'user'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- --------------------------------------------------------
-
---
--- Table structure for table `users` (Member 2)
---
-CREATE TABLE `users` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` varchar(100) NOT NULL,
-  `email` varchar(100) NOT NULL UNIQUE,
-  `password` varchar(255) NOT NULL,
-  `role` varchar(50) NOT NULL DEFAULT 'user',
-  PRIMARY KEY (`id`)
+CREATE TABLE IF NOT EXISTS properties (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id INT DEFAULT NULL,
+  title VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  address VARCHAR(255) NOT NULL,
+  image_filename VARCHAR(255) DEFAULT NULL,
+  bedrooms INT NOT NULL DEFAULT 0,
+  bathrooms INT NOT NULL DEFAULT 0,
+  square_feet INT NOT NULL DEFAULT 0,
+  property_type VARCHAR(50) NOT NULL,
+  listing_type VARCHAR(10) NOT NULL DEFAULT 'Sale',
+  city VARCHAR(100) NOT NULL DEFAULT '',
+  district VARCHAR(100) NOT NULL DEFAULT '',
+  features TEXT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- --------------------------------------------------------
-
---
--- Table structure for table `search_filters` (Member 3)
---
-CREATE TABLE `search_filters` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `user_id` int(11) NOT NULL,
-  `filter_name` varchar(100) NOT NULL,
-  `min_price` decimal(10,2) DEFAULT NULL,
-  `max_price` decimal(10,2) DEFAULT NULL,
-  `location` varchar(255) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `user_id` (`user_id`),
-  CONSTRAINT `fk_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+CREATE TABLE IF NOT EXISTS property_photos (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  property_id INT NOT NULL,
+  filename VARCHAR(255) NOT NULL,
+  FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- --------------------------------------------------------
-
---
--- Table structure for table `site_content` (Member 4)
---
-CREATE TABLE `site_content` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `section` varchar(100) NOT NULL UNIQUE,
-  `content` text NOT NULL,
-  PRIMARY KEY (`id`)
+CREATE TABLE IF NOT EXISTS search_filters (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  filter_name VARCHAR(100) NOT NULL,
+  min_price DECIMAL(10,2) DEFAULT NULL,
+  max_price DECIMAL(10,2) DEFAULT NULL,
+  location VARCHAR(255) DEFAULT NULL,
+  property_type VARCHAR(50) DEFAULT NULL,
+  listing_type VARCHAR(10) DEFAULT NULL,
+  bedrooms INT DEFAULT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
---
--- Add some default content for the homepage
---
-INSERT INTO `site_content` (`section`, `content`) VALUES
-('homepage_title', 'Find Your Dream Property'),
-('homepage_subtitle', 'The best place to find apartments, houses, and lands in Sri Lanka.');
+CREATE TABLE IF NOT EXISTS site_content (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  section VARCHAR(100) NOT NULL UNIQUE,
+  content TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO site_content (section, content) VALUES
+('homepage_title', 'Find a place to call home.'),
+('homepage_subtitle', 'Discover homes, land and commercial spaces across Sri Lanka.'),
+('about_us_content', 'OnlineProperty.lk helps people discover and share properties across Sri Lanka.'),
+('contact_info', 'For questions about a listing, please contact the property owner directly.');

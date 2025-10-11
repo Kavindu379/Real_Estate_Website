@@ -1,6 +1,11 @@
 <?php 
 require_once 'db_config.php'; 
 require_once 'backend/helpers.php'; 
+ob_start(function ($html) {
+    return preg_replace_callback('/<form\b[^>]*method=["\x27]post["\x27][^>]*>/i', function ($match) {
+        return $match[0] . csrf_field();
+    }, $html);
+});
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -27,7 +32,7 @@ require_once 'backend/helpers.php';
                 <?php endif; ?>
 
                 <li><a href="profile.php">Profile</a></li>
-                <li><a href="backend/auth_handler.php?action=logout">Logout</a></li>
+                <li><form action="backend/auth_handler.php" method="post"><input type="hidden" name="action" value="logout"><button class="nav-logout" type="submit">Log out</button></form></li>
             <?php else: ?>
                 <li><a href="login.php">Login</a></li>
                 <li><a href="register.php">Register</a></li>

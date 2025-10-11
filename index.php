@@ -20,22 +20,23 @@ require_once 'backend/helpers.php';
     <h3>Recently Added Properties</h3>
     <div class="listings-grid">
         <?php
-        $result = $conn->query("SELECT * FROM properties ORDER BY created_at DESC LIMIT 3");
+        $result = $conn->query("SELECT p.*, COALESCE(NULLIF(p.image_filename, ''), (SELECT filename FROM property_photos WHERE property_id = p.id ORDER BY id LIMIT 1)) AS cover_image FROM properties p ORDER BY p.created_at DESC, p.id DESC LIMIT 3");
         if ($result->num_rows > 0) {
             while($row = $result->fetch_assoc()) {
                 $prop_id = $row['id'];
                 $title = htmlspecialchars($row['title']);
                 $address = htmlspecialchars($row['address']);
                 $price = number_format($row['price'], 2);
-                $image_filename = htmlspecialchars($row['image_filename']);
-                $image_url = !empty($image_filename) ? 'uploads/' . $image_filename : 'https://via.placeholder.com/400x300.png?text=No+Image';
+                $image_filename = htmlspecialchars($row['cover_image'] ?? '');
+                $image_url = !empty($image_filename) ? 'uploads/' . $image_filename : 'images/property-placeholder.svg';
 
                 echo '<a href="property_details.php?id=' . $prop_id . '" class="listing-card-link">';
                 echo '    <div class="listing-card">';
                 echo '        <img src="' . $image_url . '" alt="' . $title . '" class="listing-image">';
                 echo '        <div class="listing-card-content">';
+                echo '            <span class="listing-badge">For ' . htmlspecialchars(strtolower($row['listing_type'])) . '</span>';
                 echo '            <h3>' . $title . '</h3>';
-                echo '            <p class="price">LKR ' . $price . '</p>';
+                echo '            <p class="price">LKR ' . $price . ($row['listing_type'] === 'Rent' ? ' / month' : '') . '</p>';
                 
                 echo '            <div class="property-details">';
                 if (!empty($row['bedrooms'])) echo '<span class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M20.995 10.251c.32.06.601.24.782.521s.252.611.191.931l-1.33 6.65c-.14.7-.741 1.149-1.442 1.149H4.804c-.701 0-1.302-.449-1.442-1.149l-1.33-6.65c-.06-.32.01-.65.191-.931s.462-.461.782-.521L3 10V4h18v6l-.005.251zM5 12h14v5H5v-5zm14-7H5v3h14V5z"/></svg> ' . $row['bedrooms'] . ' Beds</span>';

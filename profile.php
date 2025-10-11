@@ -31,6 +31,7 @@ $user_name = htmlspecialchars($_SESSION['user_name']);
                 'location' => $filter['location'],
                 'min_price' => $filter['min_price'],
                 'max_price' => $filter['max_price']
+                , 'property_type' => $filter['property_type'], 'bedrooms' => $filter['bedrooms'], 'listing_type' => $filter['listing_type']
             ]);
             $search_url = 'search.php?' . $search_params;
             
@@ -38,7 +39,7 @@ $user_name = htmlspecialchars($_SESSION['user_name']);
             echo '    <span class="filter-name">' . htmlspecialchars($filter['filter_name']) . '</span>';
             echo '    <div class="filter-actions">';
             echo '        <a href="' . $search_url . '" class="btn btn-secondary">Apply</a>';
-            echo '        <a href="backend/search_handler.php?action=delete&id=' . $filter['id'] . '" class="btn btn-danger" onclick="return confirm(\'Are you sure you want to delete this filter?\');">Delete</a>';
+            echo '        <form action="backend/search_handler.php" method="post" onsubmit="return confirm(\'Delete this saved search?\');"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="' . (int)$filter['id'] . '"><button class="btn btn-danger" type="submit">Delete</button></form>';
             echo '    </div>';
             echo '</li>';
         }
@@ -47,5 +48,15 @@ $user_name = htmlspecialchars($_SESSION['user_name']);
     }
     ?>
 </ul>
+
+<h3>My listings</h3>
+<?php
+$stmt = $conn->prepare('SELECT id, title FROM properties WHERE user_id = ? ORDER BY created_at DESC');
+$stmt->bind_param('i', $user_id); $stmt->execute(); $listings = $stmt->get_result();
+if (!$listings->num_rows) echo '<p>You have not added a property yet. <a href="add_listing.php">Add a listing</a>.</p>';
+while ($listing = $listings->fetch_assoc()) {
+    echo '<p><a href="property_details.php?id=' . (int)$listing['id'] . '">' . htmlspecialchars($listing['title']) . '</a> · <a href="edit_listing.php?id=' . (int)$listing['id'] . '">Edit</a></p>';
+}
+?>
 
 <?php include 'footer.php'; ?>

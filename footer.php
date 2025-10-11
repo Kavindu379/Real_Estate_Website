@@ -14,14 +14,7 @@
                 <li><a href="contact.php">Contact Us</a></li>
             </ul>
         </div>
-        <div class="footer-col">
-            <h4>Follow Us</h4>
-            <div class="social-links">
-                <a href="#">Facebook</a>
-                <a href="#">Instagram</a>
-                <a href="#">YouTube</a>
-            </div>
-        </div>
+        <div class="footer-col"><h4>Find your next place</h4><p>Explore properties across Sri Lanka, or share a listing of your own.</p><a href="listings.php">Browse properties →</a></div>
     </div>
     <div class="footer-bottom">
         <p>&copy; <?php echo date("Y"); ?> OnlineProperty.lk. All Rights Reserved.</p>
