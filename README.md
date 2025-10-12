@@ -1,33 +1,122 @@
 # OnlineProperty.lk
 
-A PHP and MySQL property listing site for Sri Lanka. Visitors can browse and search properties; registered users can publish and manage their own listings and save searches. Administrators can manage users, listings and site content.
+**A real estate listing website for discovering and sharing properties in Sri Lanka.**
 
-## Run locally
+OnlineProperty.lk is a PHP and MySQL project where visitors can explore properties for sale or rent, registered users can manage their own listings, and administrators can manage the platform's content and users.
 
-You need PHP 8 with mysqli and fileinfo enabled, and MySQL or MariaDB. XAMPP includes these.
+## Features
 
-1. Start MySQL in XAMPP.
-2. Import `database.sql` using phpMyAdmin or `mysql -u root < database.sql`. This creates the `real_estate` database. The script is intended for a fresh installation; it does not migrate older databases.
-3. Copy `config.local.example.php` to `config.local.php` and set your database credentials. Alternatively, set `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` as environment variables. Do not commit your local configuration.
-4. From this directory, run `php -d upload_max_filesize=5M -d post_max_size=42M -S localhost:8000` and open http://localhost:8000. Alternatively, serve the project through Apache and configure those upload limits in PHP. Make sure PHP can write to `uploads/` and its temporary upload directory.
-5. Register an account. To make a trusted account an administrator, run `UPDATE users SET role = 'admin' WHERE email = 'your@email.com';` in the database.
+- Browse houses, apartments, land, and commercial properties.
+- Search by location, property type, sale or rent, price, and minimum bedrooms.
+- Create an account and save searches for later.
+- Add and edit listings with an address, city, district, features, and up to eight photos.
+- Show rental prices per month and display multiple photos in a property gallery.
+- Manage users, properties, and site content through administrator pages.
+- Use optional sample listings to explore the site without creating real property data.
 
-Uploaded images and local configuration are excluded from Git. The initial database contains no listings. Contact and inquiry delivery are not configured; configure a real contact method before making the site public.
+**Current limitation:** Seller inquiries and email delivery are not implemented. Sample listings are fictional and have no seller contact details.
 
-For optional fictional property listings, import `sample-data.sql` after `database.sql` (for example, `mysql -u root < sample-data.sql`). The sample images are already included in the repository. These listings do not have owners or contact details. Remove rows with titles beginning `Sample:` when you no longer need them.
+## Technology
 
-## Existing databases
+| Layer | Technology |
+| --- | --- |
+| Front end | HTML, CSS, JavaScript |
+| Server | PHP 8 with mysqli and fileinfo |
+| Database | MySQL or MariaDB |
+| Local environment | XAMPP, or another PHP and MySQL installation |
 
-The original repository's schema is incomplete. Back up your database before upgrading. For a database created from the original `database.sql`, use `migration-from-original.sql` once, then update the connection to use the database you migrated. This migration is not for fresh installs or databases already modified with these columns.
+## Getting started
 
-If upgrading an existing database from the previous version of this project, back it up and run `migration-listing-improvements.sql` once. If upgrading from the original repository, run `migration-from-original.sql` first, then this migration. Fresh installations using the current `database.sql` do not need either migration.
+### 1. Get the project
 
-## Git
+```sh
+git clone https://github.com/Kavindu379/Real_Estate_Website.git
+cd Real_Estate_Website
+```
 
-Review changes with `git status` and `git diff`, then commit and push them to your repository. Keep production credentials and user uploads out of version control.
+### 2. Create the database
 
-## Smoke test
+Start MySQL or MariaDB. Import [database.sql](database.sql) using phpMyAdmin's **Import** tab, or from a command prompt:
 
-`python tests/smoke.py` exercises registration, login, listings, search and authorization against the server at 127.0.0.1:8085. Use a disposable test database: the test creates two accounts and a saved search. It prints their email addresses for cleanup.
+```sh
+mysql -u root -p < database.sql
+```
 
-`python tests/listing_photos.py` exercises multiple photo uploads, rental listings, search, editing and photo deletion on the same local server. It also creates a disposable account.
+The script creates a database named `real_estate` and its tables. If your local root account has no password, omit `-p`. For an existing database, follow the upgrade instructions below instead of relying on this script to migrate it.
+
+### 3. Configure the connection
+
+Copy [config.local.example.php](config.local.example.php) to `config.local.php` and set your local database host, name, user, and password. The local configuration file is ignored by Git; do not commit credentials.
+
+Alternatively, configure `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` as environment variables. PHP needs write access to the `uploads/` directory and its temporary upload directory.
+
+### 4. Start the website
+
+From the project directory, run:
+
+```sh
+php -d upload_max_filesize=5M -d post_max_size=42M -S localhost:8000
+```
+
+Open [http://localhost:8000](http://localhost:8000). You can also use Apache through XAMPP; configure PHP's upload limits there if you do. Each photo must be a JPG or PNG no larger than 5 MB.
+
+### 5. Add sample properties (optional)
+
+Import [sample-data.sql](sample-data.sql) through phpMyAdmin or run:
+
+```sh
+mysql -u root -p < sample-data.sql
+```
+
+The six example properties are marked `Sample:`. Their images are included in the repository. To remove the examples later, delete the corresponding rows from the `properties` table.
+
+## Accounts and roles
+
+Register through the website to create a regular user account. Users can create and manage their own properties and saved searches. There is no default administrator account.
+
+To grant administrator access to a trusted registered account, run the following in your database, replacing the example email:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'your@email.com';
+```
+
+Sign out and back in after changing a role so the session receives the updated permissions.
+
+## Upgrading an existing database
+
+**Back up your database before applying migrations.** Each migration is intended to run once and should not be run on a fresh database created from the current `database.sql`.
+
+- From the original repository schema: run [migration-from-original.sql](migration-from-original.sql), followed by [migration-listing-improvements.sql](migration-listing-improvements.sql).
+- From the previous version of this project, before multiple photos and sale/rent fields: run [migration-listing-improvements.sql](migration-listing-improvements.sql).
+
+Select the database you want to upgrade in phpMyAdmin before importing either migration. If you use a database name other than `real_estate`, configure it in `config.local.php`.
+
+## Project structure
+
+```text
+├── backend/                    # Authentication, listings, search, and content handlers
+├── images/                     # Site images and placeholder
+├── uploads/                    # Property images
+├── tests/                      # Local smoke tests
+├── database.sql                # Fresh database schema
+├── sample-data.sql             # Optional fictional listings
+├── migration-*.sql             # Database upgrade scripts
+├── index.php                   # Homepage
+├── listings.php                # Property listings
+├── property_details.php        # Listing details and photo gallery
+├── search.php                  # Search and filters
+└── style.css                   # Site styles
+```
+
+New user-uploaded images and local configuration are ignored by Git; the repository also contains existing sample images.
+
+## Testing
+
+The smoke tests expect a running site at `http://127.0.0.1:8085`, Python 3, and a **disposable test database**. They create test accounts and print their email addresses for cleanup.
+
+```sh
+python tests/smoke.py
+python tests/listing_photos.py
+```
+
+The tests cover registration, login, property creation, search, ownership checks, request protection, photo uploads, editing, and photo deletion. They are a starting point rather than a full security or production-readiness audit.
